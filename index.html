@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Você 💙</title>
+    
+    <!-- Importações essenciais para o design funcionar (Tailwind e Font Awesome) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            margin: 0;
+            background: radial-gradient(circle at top, #001a33 0%, #000000 80%);
+            min-height: 100vh;
+            background-attachment: fixed;
+        }
+
+        @keyframes pulse-heart {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); text-shadow: 0 0 20px rgba(0, 102, 204, 0.8); }
+            100% { transform: scale(1); }
+        }
+        .heart-icon {
+            color: #004080;
+            font-size: 5rem;
+            animation: pulse-heart 2s infinite ease-in-out;
+            filter: drop-shadow(0 0 10px rgba(0, 64, 128, 0.5));
+        }
+
+        .btn-custom {
+            background-color: transparent;
+            border: 2px solid #004080;
+            color: #66b3ff;
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            width: 85%;
+            max-width: 320px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-custom:active {
+            background-color: #004080;
+            color: #ffffff;
+            transform: translateY(2px);
+        }
+
+        .fade-out {
+            opacity: 0;
+            transition: opacity 0.5s ease-out;
+            pointer-events: none;
+        }
+        .fade-in {
+            opacity: 1 !important;
+            transition: opacity 0.8s ease-in;
+        }
+
+        .spotify-card {
+            background-color: #121212;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background-color: #4d4d4d;
+            border-radius: 2px;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: #ffffff;
+            border-radius: 2px;
+            width: 0%;
+            position: relative;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            right: -4px;
+            top: -4px;
+            width: 12px;
+            height: 12px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .progress-container:active .progress-bar::after {
+            opacity: 1;
+        }
+
+        .play-btn {
+            background-color: #ffffff;
+            color: #000000;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: transform 0.1s;
+        }
+        .play-btn:active {
+            transform: scale(0.95);
+        }
+        .control-icon {
+            color: #b3b3b3;
+            font-size: 1.2rem;
+        }
+        .control-icon:active {
+            color: #ffffff;
+        }
+
+        .letter-card {
+            background: rgba(0, 32, 64, 0.4);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 64, 128, 0.3);
+            border-radius: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA 1: ABERTURA -->
+    <div id="intro-screen" class="min-h-screen flex flex-col justify-center items-center p-6 text-center fixed inset-0 z-50 bg-[#000000]">
+        <div class="mb-6">
+            <i class="fas fa-heart heart-icon"></i>
+        </div>
+        <p class="text-xl mb-10 leading-relaxed text-gray-300 font-light w-full max-w-sm">
+        </p>
+        <button class="btn-custom" onclick="entrarSite()">
+            Clique Aqui
+        </button>
+    </div>
+
+
+    <!-- TELA 2: CONTEÚDO PRINCIPAL (Inicia Oculto) -->
+    <div id="main-screen" class="min-h-screen p-5 pb-10 opacity-0" style="display: none;">
+        
+        <div class="max-w-md mx-auto pt-4 flex flex-col gap-6">
+
+            <!-- CABEÇALHO -->
+            <div class="text-center mb-2">
+                <h1 class="text-2xl font-semibold text-blue-200">Uma surpresa pra você!</h1>
+                <p class="text-sm text-gray-400 mt-1">Coloque o fone de ouvido 🎧</p>
+            </div>
+
+            <!-- AUDIO TAG INVISÍVEL -->
+            <audio id="audio-player" src="natiruts.mp3"></audio>
+
+            <!-- CARD SPOTIFY -->
+            <div class="spotify-card p-4">
+                <div class="w-full aspect-square bg-gray-800 rounded-md mb-4 overflow-hidden relative shadow-lg">
+                    <img alt="Capa da Música" class="w-full h-full object-cover" src="natiruts.jpg" onerror="this.src='https://placehold.co/600x400/001a33/66b3ff?text=Natiruts'">
+                </div>
+
+                <div class="flex justify-between items-center mb-1">
+                    <div>
+                        <h2 class="text-white font-bold text-lg leading-tight">Mergulhei nos Seus Olhos</h2>
+                        <p class="text-[#b3b3b3] text-sm">Natiruts, Katchafire</p>
+                    </div>
+                    <i class="far fa-heart text-[#b3b3b3] text-xl"></i>
+                </div>
+
+                <div class="progress-container" onclick="seekAudio(event)">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div class="flex justify-between text-[#b3b3b3] text-xs mt-1 font-mono">
+                    <span id="current-time">0:00</span>
+                    <span id="total-time">5:46</span>
+                </div>
+
+                <div class="flex justify-between items-center mt-3 px-2">
+                    <i class="fas fa-random control-icon text-sm"></i>
+                    <i class="fas fa-step-backward control-icon text-xl"></i>
+                    
+                    <button onclick="togglePlay()" class="play-btn shadow-md">
+                        <i class="fas fa-play" id="play-icon" style="margin-left: 4px;"></i>
+                    </button>
+                    
+                    <i class="fas fa-step-forward control-icon text-xl"></i>
+                    <i class="fas fa-sync-alt control-icon text-sm"></i>
+                </div>
+            </div>
+
+            <!-- LETRA DA MÚSICA -->
+            <div class="letter-card p-6 mt-2 shadow-xl">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fas fa-music text-blue-400"></i>
+                    <h3 class="text-blue-300 font-medium">Mergulhei nos Seus Olhos</h3>
+                </div>
+                
+                <div class="text-gray-300 text-sm leading-relaxed whitespace-pre-line font-light italic">
+Mergulhei nos seus olhos
+Lembrei da hora que caí no mar
+Mergulhei nos seus olhos
+Lembrei da hora que caí no mar
+Mergulhei nos seus olhos
+Lembrei da hora que caí no mar
+Mergulhei nos seus olhos
+Lembrei da hora que caí no mar
+
+Lembrei da hora que
+A real era que lá fora
+Estava difícil de levar
+Não perdi tempo alimentando ilusões
+Decidi ir ajudar
+E todo gesto de amor enriquecia
+Fazia melhorar
+Sem eu saber, você sentiu essa energia
+Que era só do bem, amar
+
+Mergulhei nos seus olhos
+Lembrei da hora que caí no mar
+Mergulhei nos seus olhos
+Lembrei da hora que caí no mar
+Mergulhei nos seus olhos
+Lembrei da hora que cai no mar
+Mergulhei nos seus olhos
+Lembrei da hora que caí no mar
+
+Your love is all I have
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Seu amor é tudo que eu tenho</span>
+Vibrant memories
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Memórias vibrantes</span>
+Keeps me going while I'm overseas
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Me mantêm seguindo enquanto estou no exterior</span>
+Echoes of you linger
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Ecos seus permanecem</span>
+When we're apart it's torture
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Quando estamos separados é uma tortura</span>
+I long to be, I dream to be
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Eu anseio estar, eu sonho estar</span>
+In your presence, girl
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Na sua presença, garota</span>
+Forever tryna get back to you
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-3">Tentando para sempre voltar para você</span>
+
+Mergulhei nos seus olhos
+Lembrei da hora que cai no mar
+Mergulhei nos seus olhos
+Lembrei da hora que cai no mar
+Mergulhei nos seus olhos
+Lembrei da hora que cai no mar
+Mergulhei nos seus olhos
+Lembrei da hora que cai no mar
+
+E a satisfação de estar perto
+Fico com o coração aberto
+Num poderoso mantra do bem
+
+Affections enriched by your mere presence
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Afetos enriquecidos por sua mera presença</span>
+My heart is full and open to this current situation
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Meu coração está cheio e aberto a esta situação atual</span>
+Where your loving keeps me full of joy
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-3">Onde seu amor me mantém cheio de alegria</span>
+
+Mergulhei nos seus olhos
+Lembrei da hora que caí no mar
+Mergulhei nos seus olhos
+Lembrei da hora que caí no mar
+Mergulhei nos seus olhos
+Lembrei da hora que caí no mar
+Mergulhei nos seus olhos
+Lembrei da hora que caí no mar
+
+Baby I'm all excited 'cause it feels so good to me
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Amor, estou tão empolgado porque me sinto tão bem</span>
+You got me open and ya heart my feelings
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Você me deixou vulnerável e seu coração entende meus sentimentos</span>
+So I'm gonna have to agree
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Então eu vou ter que concordar</span>
+This is the work of a higher power
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Este é o trabalho de um poder superior</span>
+Making sure I'm where I should be
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Garantindo que eu esteja onde deveria estar</span>
+Right next to you
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Bem ao seu lado</span>
+I know you were meant for me
+<span class="text-[11px] text-blue-200/60 not-italic block mt-[-4px] mb-1">Eu sei que você foi feita pra mim</span>
+                </div>
+            </div>
+
+            <!-- ESPAÇO PARA A CARTA -->
+            <div class="letter-card p-6 mt-2 shadow-xl mb-6">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fas fa-envelope-open-text text-blue-400"></i>
+                    <h3 class="text-blue-300 font-medium">Uma cartinha virtual (kkk)...</h3>
+                </div>
+                
+                <div class="text-gray-200 text-sm leading-relaxed space-y-4 font-light">
+                    <p>
+                        Oii princesa, tudo bem? 
+                    </p>
+                    <p>
+                        Nem tudo dessa música é direcionado a você kkkk, mas em pelo menos 60% do tempo ela diz: <em>"Mergulhei nos seus olhos, lembrei da hora que caí no mar"</em>. Pra mim, seus olhos são uma fonte de perdição sem fim. As poucas vezes que você olhou para mim, parece que entrei num buraco negro de sentimentos e só saía quando você falava comigo kkkkk.
+                    </p>
+                    <p>
+                        Sei pouco sobre a sua vida, mas já sei o suficiente para perceber que você é uma garota incrível, até mais do que eu esperava que alguém pudesse ser. Cara, naquele primeiro dia que te vi, sua beleza me encantou tanto que eu até esquecia que estava correndo quando passava por você kkkkk. E você simplesmente segue me hipnotizando todos os dias desde aquele momento.
+                    </p>
+                    <p>
+                        Ansioso pro dia da nossa verdadeira "conexão" KKKKKK.
+                    </p>
+                    <p class="text-[12px] text-blue-200/60 mt-4 italic">
+                        PS: Esse reggae tem uma vibe bem noia (afinal, é reggae, né?), mas foi o que melhor representou você na letra até agora kkkkkk.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        function entrarSite() {
+            const intro = document.getElementById('intro-screen');
+            const main = document.getElementById('main-screen');
+
+            intro.classList.add('fade-out');
+            
+            setTimeout(() => {
+                intro.style.display = 'none';
+                main.style.display = 'block';
+                
+                setTimeout(() => {
+                    main.classList.add('fade-in');
+                }, 50);
+
+            }, 500);
+        }
+
+        const audio = document.getElementById('audio-player');
+        const playIcon = document.getElementById('play-icon');
+        const progressBar = document.getElementById('progress-bar');
+        const currentTimeEl = document.getElementById('current-time');
+        const totalTimeEl = document.getElementById('total-time');
+
+        let isPlaying = false;
+
+        function togglePlay() {
+            if (isPlaying) {
+                audio.pause();
+                playIcon.classList.remove('fa-pause');
+                playIcon.classList.add('fa-play');
+                playIcon.style.marginLeft = '4px';
+            } else {
+                audio.play();
+                playIcon.classList.remove('fa-play');
+                playIcon.classList.add('fa-pause');
+                playIcon.style.marginLeft = '0px';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) {
+                const progressPercent = (audio.currentTime / audio.duration) * 100;
+                progressBar.style.width = `${progressPercent}%`;
+                currentTimeEl.textContent = formatTime(audio.currentTime);
+            }
+        });
+
+        audio.addEventListener('loadedmetadata', () => {
+            totalTimeEl.textContent = formatTime(audio.duration);
+        });
+
+        function formatTime(seconds) {
+            const min = Math.floor(seconds / 60);
+            const sec = Math.floor(seconds % 60);
+            return `${min}:${sec < 10 ? '0' : ''}${sec}`;
+        }
+
+        function seekAudio(event) {
+            const container = event.currentTarget;
+            const clickX = event.offsetX;
+            const width = container.clientWidth;
+            const clickPercent = clickX / width;
+            audio.currentTime = clickPercent * audio.duration;
+        }
+    </script>
+</body>
+</html>
